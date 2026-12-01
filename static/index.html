@@ -300,6 +300,104 @@ setInterval(() => {
   if (currentDate !== dateString()) refresh();
 }, 60000);
 </script>
+
+<script>
+(function () {
+  const holidayStart = "2026-12-14";
+  const holidayEnd = "2026-12-18";
+
+  function updateHolidayTheme() {
+    const today = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "America/Los_Angeles",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }).format(new Date());
+
+    const active =
+      today >= holidayStart &&
+      today <= holidayEnd;
+
+    const existing =
+      document.getElementById("holiday-border");
+
+    if (!active) {
+      if (existing) existing.remove();
+      return;
+    }
+
+    if (existing) return;
+
+    const border = document.createElement("div");
+    border.id = "holiday-border";
+    border.setAttribute("aria-hidden", "true");
+
+    const colors = [
+      "#ff4040",
+      "#38e875",
+      "#40baff",
+      "#ffd740",
+      "#c77dff"
+    ];
+
+    function addLight(x, y, index) {
+      const light = document.createElement("span");
+      light.className = "holiday-light";
+      light.style.left = x;
+      light.style.top = y;
+      light.style.transform = "translate(-50%, -50%)";
+      light.style.setProperty(
+        "--light-color",
+        colors[index % colors.length]
+      );
+      light.style.animationDelay =
+        -(index % 6) * 0.5 + "s";
+      border.appendChild(light);
+    }
+
+    // Lights across the top and bottom.
+    for (let i = 0; i < 48; i++) {
+      const x = (1 + i * 98 / 47) + "%";
+      addLight(x, "7px", i);
+      addLight(x, "calc(100% - 7px)", i + 2);
+    }
+
+    // Lights along both sides.
+    for (let i = 0; i < 24; i++) {
+      const y = (3 + i * 94 / 23) + "%";
+      addLight("7px", y, i);
+      addLight("calc(100% - 7px)", y, i + 3);
+    }
+
+    // Gentle snowfall along the outer edges.
+    for (let i = 0; i < 24; i++) {
+      const snow = document.createElement("span");
+      snow.className = "holiday-snowflake";
+      snow.textContent = "\u2744";
+
+      snow.style.left = i % 2 === 0
+        ? (0.2 + Math.random() * 0.7) + "%"
+        : (98.8 + Math.random() * 0.7) + "%";
+
+      snow.style.fontSize =
+        (10 + Math.random() * 8) + "px";
+
+      snow.style.animationDuration =
+        (12 + Math.random() * 10) + "s";
+
+      snow.style.animationDelay =
+        -(Math.random() * 22) + "s";
+
+      border.appendChild(snow);
+    }
+
+    document.body.appendChild(border);
+  }
+
+  updateHolidayTheme();
+  setInterval(updateHolidayTheme, 30000);
+})();
+</script>
   
 </body>
 </html>
